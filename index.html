@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>إلك 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:'Cairo',Tahoma,sans-serif;background:#0b0710;color:#fff;overflow:hidden;user-select:none}
+  .sky{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 110%,#3a1430 0%,#16091a 45%,#0b0710 75%);z-index:0}
+  .glow{position:fixed;left:50%;bottom:-20vh;width:120vw;height:70vh;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(247,161,196,.22),rgba(247,161,196,0) 65%);z-index:0;pointer-events:none}
+  .fly{position:fixed;width:4px;height:4px;border-radius:50%;background:#ffe7a3;box-shadow:0 0 10px 3px rgba(255,214,120,.7);opacity:0;z-index:1;pointer-events:none;animation:fly 7s ease-in-out infinite}
+  @keyframes fly{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:5;opacity:0;pointer-events:none;transition:opacity .7s}
+  .screen.on{opacity:1;pointer-events:auto}
+  .card{width:min(92vw,430px);background:rgba(255,255,255,.06);border:1px solid rgba(247,161,196,.25);border-radius:26px;padding:28px 22px;text-align:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .big-emoji{font-size:54px;line-height:1.2}
+  h1{font-size:26px;font-weight:800;color:#ffd1e3;margin:10px 0 6px}
+  p.sub{font-size:16.5px;color:#f3dbe6;line-height:1.9}
+  .btn{display:inline-block;margin-top:20px;padding:13px 30px;border-radius:999px;border:0;background:linear-gradient(135deg,#f7a1c4,#ec5f95);color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(236,95,149,.35);transition:transform .15s}
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{background:transparent;border:1px solid rgba(247,161,196,.6);box-shadow:none;color:#ffd1e3}
+  input.lock{margin-top:16px;width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(247,161,196,.4);background:rgba(0,0,0,.25);color:#fff;font-family:inherit;font-size:17px;text-align:center;outline:none}
+  .err{min-height:24px;margin-top:8px;color:#ffb3c9;font-size:14px}
+
+  .progress{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+  .progress span{font-size:18px;opacity:.3;transition:opacity .4s,transform .4s}
+  .progress span.done{opacity:1;transform:scale(1.15)}
+  .q{font-size:21px;font-weight:800;color:#ffe3ee;line-height:1.6;margin-bottom:16px}
+  .opts{display:grid;gap:10px}
+  .opt{padding:14px 16px;border-radius:16px;border:1px solid rgba(247,161,196,.3);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:16.5px;font-weight:600;cursor:pointer;transition:background .25s,transform .15s,border-color .25s}
+  .opt:active{transform:scale(.98)}
+  .opt.right{background:linear-gradient(135deg,rgba(247,161,196,.55),rgba(236,95,149,.55));border-color:#f7a1c4}
+  .opt.wrong{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .hint{min-height:26px;margin-top:10px;font-size:14.5px;color:#ffc2d6}
+  textarea{width:100%;min-height:120px;margin-top:4px;padding:14px;border-radius:16px;border:1px solid rgba(247,161,196,.35);background:rgba(0,0,0,.25);color:#fff;font-family:inherit;font-size:16px;line-height:1.8;resize:none;outline:none}
+
+  .garden{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:3;pointer-events:none}
+  .garden svg{position:absolute;bottom:0;overflow:visible}
+
+  /* final */
+  #final{justify-content:flex-start;padding:0}
+  .msg{position:absolute;top:max(5vh,22px);left:0;right:0;text-align:center;padding:0 20px;font-size:clamp(22px,6vw,32px);font-weight:800;color:#ffd1e3;text-shadow:0 0 18px rgba(247,161,196,.6);opacity:0;transform:translateY(-10px);transition:opacity 1.2s 1.2s,transform 1.2s 1.2s;z-index:7}
+  .msg small{display:block;font-size:.55em;font-weight:600;color:#f3dbe6;margin-top:4px}
+  .final-on .msg{opacity:1;transform:none}
+  .bouquet{position:absolute;left:50%;bottom:0;width:min(96vw,520px);transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .6s}
+  .final-on .bouquet{opacity:1}
+  .bouquet svg{width:100%;height:auto;display:block;overflow:visible}
+  .stem{stroke-dasharray:600;stroke-dashoffset:600}
+  .final-on .stem{animation:grow 2.2s ease-out forwards}
+  @keyframes grow{to{stroke-dashoffset:0}}
+  .leaf{transform-box:fill-box;transform-origin:center bottom;transform:scale(0)}
+  .final-on .leaf{animation:pop 1s ease-out forwards}
+  .bloom{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-60deg)}
+  .final-on .bloom{animation:bloom 1.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+  .planted .bloom{animation:bloom 1.2s cubic-bezier(.2,.9,.3,1.2) forwards}
+  .planted .stem{animation:grow 1s ease-out forwards}
+  @keyframes bloom{to{transform:scale(1) rotate(0)}}
+  @keyframes pop{to{transform:scale(1)}}
+  .sway{transform-box:fill-box;transform-origin:center bottom;animation:sway 5s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+
+  .photo{position:absolute;z-index:6;border-radius:24px;overflow:hidden;border:3px solid #f7a1c4;box-shadow:0 0 0 6px rgba(247,161,196,.18),0 18px 50px rgba(0,0,0,.5);background:#2a1424;transition:all 1.3s cubic-bezier(.6,0,.2,1)}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd1e3;font-size:15px;padding:10px;background:linear-gradient(160deg,#5a1f43,#2a1424)}
+  #pMain{left:50%;top:50%;width:min(80vw,360px);aspect-ratio:4/5;transform:translate(-50%,-50%)}
+  #pMain canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .8s}
+  #pMain.side{left:3vw;top:34%;width:min(27vw,150px);transform:none;border-radius:18px}
+  #pSide{right:3vw;top:34%;width:min(27vw,150px);aspect-ratio:4/5;border-radius:18px;opacity:0;transform:scale(.6)}
+  .final-on #pSide{opacity:1;transform:scale(1);transition-delay:.9s}
+  .scratch-hint{position:absolute;left:0;right:0;bottom:max(8vh,40px);text-align:center;color:#ffd1e3;font-size:16px;z-index:7;transition:opacity .5s}
+  .petal{position:fixed;top:-20px;z-index:8;pointer-events:none;font-size:20px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="glow"></div>
+<div class="garden" id="garden"></div>
+
+<!-- 0. lock -->
+<section class="screen" id="lock">
+  <div class="card">
+    <div class="big-emoji">🔐</div>
+    <h1 id="lockQ"></h1>
+    <p class="sub">هالشي إلك إنتِ بس 🤍</p>
+    <input class="lock" id="lockIn" autocomplete="off" placeholder="اكتبي الجواب">
+    <div class="err" id="lockErr"></div>
+    <button class="btn" id="lockBtn">افتحي</button>
+  </div>
+</section>
+
+<!-- 1. intro -->
+<section class="screen" id="intro">
+  <div class="card">
+    <div class="big-emoji">🌸</div>
+    <h1 id="introTitle"></h1>
+    <p class="sub">حضّرتلك شي صغير…<br>بس لازم تلعبي أول 😌<br>كل جواب صح بيزرع وردة.</p>
+    <button class="btn" id="startBtn">يلا نبلّش</button>
+  </div>
+</section>
+
+<!-- 2. quiz -->
+<section class="screen" id="quiz">
+  <div class="card">
+    <div class="progress" id="prog"></div>
+    <div class="q" id="qText"></div>
+    <div class="opts" id="opts"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+</section>
+
+<!-- 3. open question -->
+<section class="screen" id="open">
+  <div class="card">
+    <div class="progress" id="prog2"></div>
+    <div class="q" id="openQ"></div>
+    <textarea id="openA" placeholder="اكتبي هون…"></textarea>
+    <button class="btn" id="sendBtn">ابعتيلي جوابك 💌</button><br>
+    <button class="btn ghost" id="skipBtn" style="margin-top:10px;display:none">كمّلي 🌸</button>
+  </div>
+</section>
+
+<!-- 4. final -->
+<section class="screen" id="final">
+  <div class="msg" id="finalMsg"></div>
+  <div class="photo" id="pMain"><canvas id="scratch"></canvas></div>
+  <div class="photo" id="pSide"></div>
+  <div class="bouquet" id="bouquet"></div>
+  <div class="scratch-hint" id="scratchHint">امسحي بإصبعك ✨</div>
+</section>
+
+<script>
+/* ============ عدّل هون بس ============ */
+const CONFIG = {
+  name: "وزيرتي المميزة",
+  // سؤال القفل: خلّيه null إذا ما بدك قفل
+  lock: null, // مثال: { q: "شو اسمي عندك؟", a: ["الجواب", "طريقة تانية للكتابة"] }
+  questions: [
+    { q: "شو أكتر شي بحبه فيكِ؟",
+      options: ["ضحكتك", "حشمتك وعقليتك النظيفة", "طبخك 😄", "صوتك"],
+      answer: 1 },
+    { q: "شو أوضح شي بعمله؟",
+      options: ["بتصل فيكِ كل شوي", "بسكت لما إزعل", "بلاقي حجة لشوفك", "ببعتلك ميمز"],
+      answer: 2 },
+    { q: "شو بحس وقت بشوفك؟",
+      options: ["بالراحة", "بالفخامة والفخر", "بالتوتر 😅", "بالجوع 😂"],
+      answer: 1 }
+  ],
+  openQuestion: "وهلق دورك… شو أكتر شي بتحبيه فيني؟ 🙈",
+  answerEmail: "abdlolrhman999@gmail.com", // جوابها بيوصل لهون
+  photoMain: "",                      // صورتكن الكبيرة، متل: "us.jpg"
+  photoSide: "",                      // صورة تانية للجنب (اختياري)
+  finalMessage: "هالورد إلك 🌸",
+  finalSub: "يا وزيرتي المميزة"
+};
+/* ===================================== */
+
+const $ = id => document.getElementById(id);
+const wrongHints = ["قريبة… بس لأ 😏 جربي كمان", "لااا 😂 فكّري منيح", "أكيد بتعرفي الجواب 🙈"];
+
+// fireflies
+for (let i = 0; i < 22; i++) {
+  const f = document.createElement('div'); f.className = 'fly';
+  f.style.left = Math.random() * 100 + 'vw'; f.style.top = (30 + Math.random() * 65) + 'vh';
+  f.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+  f.style.setProperty('--dy', (-40 - Math.random() * 120) + 'px');
+  f.style.animationDelay = (Math.random() * 7) + 's'; f.style.animationDuration = (5 + Math.random() * 5) + 's';
+  document.body.appendChild(f);
+}
+
+/* ---------- gerbera drawing ---------- */
+const PALETTE = {
+  pink:  { outer: "#f7a6c6", inner: "#fcc9dc", ring: "#e8608f", disc: "#b9b94c", dot: "#7f8a2c" },
+  pink2: { outer: "#f48fb6", inner: "#f9b9d1", ring: "#d94c80", disc: "#c2bf55", dot: "#86902f" },
+  coral: { outer: "#f2647d", inner: "#f78a9c", ring: "#a8233f", disc: "#3a0d18", dot: "#6b1a2a" },
+  peach: { outer: "#f8b277", inner: "#fbc896", ring: "#e47b45", disc: "#3a1a0d", dot: "#6b2f17" }
+};
+function gerbera(cx, cy, r, colorKey, delay, cls = 'bloom') {
+  const c = PALETTE[colorKey];
+  let s = `<g class="${cls}" style="animation-delay:${delay}s"><g transform="translate(${cx},${cy})">`;
+  const n1 = 24;
+  for (let i = 0; i < n1; i++) {
+    const a = i * 360 / n1;
+    s += `<ellipse cx="0" cy="${-r * .58}" rx="${r * .11}" ry="${r * .44}" fill="${c.outer}" transform="rotate(${a})" opacity=".97"/>`;
+  }
+  const n2 = 20;
+  for (let i = 0; i < n2; i++) {
+    const a = i * 360 / n2 + 9;
+    s += `<ellipse cx="0" cy="${-r * .42}" rx="${r * .09}" ry="${r * .3}" fill="${c.inner}" transform="rotate(${a})"/>`;
+  }
+  s += `<circle r="${r * .27}" fill="${c.ring}"/>`;
+  s += `<circle r="${r * .19}" fill="${c.disc}"/>`;
+  for (let i = 0; i < 14; i++) {
+    const a = i * Math.PI * 2 / 14;
+    s += `<circle cx="${Math.cos(a) * r * .23}" cy="${Math.sin(a) * r * .23}" r="${r * .025}" fill="${c.dot}"/>`;
+  }
+  s += `</g></g>`;
+  return s;
+}
+function stem(x1, y1, x2, y2, bend, delay, w = 4) {
+  const mx = (x1 + x2) / 2 + bend, my = (y1 + y2) / 2;
+  return `<path class="stem" d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" stroke="#3f8f4a" stroke-width="${w}" fill="none" stroke-linecap="round" style="animation-delay:${delay}s"/>`;
+}
+function leaf(x, y, rot, size, delay) {
+  return `<path class="leaf" d="M${x},${y} q${size * .5},${-size * .9} 0,${-size * 1.6} q${-size * .5},${size * .7} 0,${size * 1.6}z" fill="#4fa35b" transform="rotate(${rot} ${x} ${y})" style="animation-delay:${delay}s"/>`;
+}
+
+// bouquet in the middle (big)
+(function buildBouquet() {
+  const W = 400, H = 520, bx = 200, by = 520;
+  const flowers = [
+    [200, 118, 58, 'pink', -10],
+    [112, 190, 46, 'coral', -24],
+    [292, 186, 48, 'pink2', 26],
+    [150, 286, 44, 'peach', -14],
+    [255, 284, 46, 'pink', 14],
+    [62, 300, 36, 'pink2', -30],
+    [338, 300, 36, 'pink', 30],
+    [205, 372, 38, 'pink2', 4]
+  ];
+  let stems = '', blooms = '', leaves = '';
+  flowers.forEach((f, i) => {
+    stems += stem(bx + (i - 3.5) * 3, by, f[0], f[1] + f[2] * .2, f[4], .15 * i, 4.5);
+    blooms += gerbera(f[0], f[1], f[2], f[3], 1.6 + i * .18);
+  });
+  leaves += leaf(170, 470, -50, 46, 1.2) + leaf(232, 470, 50, 46, 1.3) + leaf(140, 420, -70, 36, 1.5) + leaf(262, 418, 70, 36, 1.6) + leaf(200, 500, 0, 30, 1.1);
+  let grass = '';
+  for (let i = 0; i < 26; i++) {
+    const x = i * 16 - 8, h = 30 + Math.random() * 50, b = Math.random() * 30 - 15;
+    grass += `<path class="stem" d="M${x},${H} Q${x + b},${H - h * .6} ${x + b * 1.6},${H - h}" stroke="${i % 2 ? '#2f7a3b' : '#3f9a4c'}" stroke-width="3" fill="none" stroke-linecap="round" style="animation-delay:${.05 * i}s"/>`;
+  }
+  $('bouquet').innerHTML = `<svg viewBox="0 0 ${W} ${H}"><g class="sway">${stems}${leaves}${blooms}</g>${grass}</svg>`;
+})();
+
+// planting in the garden strip during quiz
+const plantSpots = [0.22, 0.5, 0.78, 0.36, 0.64];
+let planted = 0;
+function plantFlower() {
+  const g = $('garden'), x = plantSpots[planted % plantSpots.length];
+  const keys = ['pink', 'pink2', 'pink', 'coral', 'peach'];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('width', '90'); svg.setAttribute('height', '135');
+  svg.style.left = `calc(${x * 100}vw - 45px)`; svg.classList.add('planted');
+  svg.innerHTML = stem(50, 150, 50, 52, Math.random() * 16 - 8, 0, 3.5) + leaf(48, 130, -55, 20, .3) + gerbera(50, 42, 30, keys[planted % keys.length], .6);
+  g.appendChild(svg); planted++;
+}
+
+function petals(n = 18) {
+  const em = ['🌸', '💗', '🌸', '✨'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div'); p.className = 'petal'; p.textContent = em[i % em.length];
+    p.style.left = Math.random() * 100 + 'vw'; p.style.fontSize = (14 + Math.random() * 14) + 'px';
+    p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); p.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
+    p.style.animationDuration = (2.8 + Math.random() * 2.5) + 's'; p.style.animationDelay = (Math.random() * .8) + 's';
+    document.body.appendChild(p); setTimeout(() => p.remove(), 6000);
+  }
+}
+
+/* ---------- flow ---------- */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+}
+const norm = s => s.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+
+$('introTitle').textContent = CONFIG.name + ' 🌸';
+if (CONFIG.lock) {
+  $('lockQ').textContent = CONFIG.lock.q; show('lock');
+  const tryLock = () => {
+    const ok = CONFIG.lock.a.some(a => norm(a) === norm($('lockIn').value));
+    if (ok) show('intro'); else { $('lockErr').textContent = 'مش هيك 🙈 جربي كمان'; $('lockIn').classList.add('wrong'); }
+  };
+  $('lockBtn').onclick = tryLock; $('lockIn').onkeydown = e => { if (e.key === 'Enter') tryLock(); };
+} else show('intro');
+
+const total = CONFIG.questions.length + 1;
+function drawProgress(el, done) { el.innerHTML = Array.from({ length: total }, (_, i) => `<span class="${i < done ? 'done' : ''}">${i < done ? '🌸' : '🤍'}</span>`).join(''); }
+
+let qi = 0;
+function renderQ() {
+  const Q = CONFIG.questions[qi];
+  drawProgress($('prog'), qi); $('qText').textContent = Q.q; $('hint').textContent = '';
+  $('opts').innerHTML = '';
+  Q.options.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+    b.onclick = () => {
+      if (i === Q.answer) {
+        b.classList.add('right'); plantFlower(); petals(10);
+        $('hint').textContent = 'صح 💗';
+        document.querySelectorAll('.opt').forEach(x => x.disabled = true);
+        setTimeout(() => { qi++; qi < CONFIG.questions.length ? renderQ() : openQ(); }, 1300);
+      } else {
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        $('hint').textContent = wrongHints[Math.floor(Math.random() * wrongHints.length)];
+      }
+    };
+    $('opts').appendChild(b);
+  });
+}
+$('startBtn').onclick = () => { show('quiz'); renderQ(); };
+
+function openQ() {
+  show('open'); drawProgress($('prog2'), total - 1); $('openQ').textContent = CONFIG.openQuestion;
+}
+$('sendBtn').onclick = async () => {
+  const ans = $('openA').value.trim();
+  if (!ans) { $('openA').placeholder = 'اكتبي شي أول 🙈'; $('openA').focus(); return; }
+  const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'عم يوصل… 💌';
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/' + CONFIG.answerEmail, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '💌 جواب ' + CONFIG.name,
+        _template: 'box',
+        _captcha: 'false',
+        'السؤال': CONFIG.openQuestion,
+        'جوابها': ans
+      })
+    });
+    if (!r.ok) throw new Error(r.status);
+    plantFlower(); petals(14);
+    btn.style.display = 'none'; $('openA').disabled = true;
+    $('skipBtn').style.display = 'inline-block'; $('skipBtn').textContent = 'وصلني 🤍 كمّلي 🌸';
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'ما وصل 🙈 جربي كمان';
+  }
+};
+$('skipBtn').onclick = startFinal;
+
+/* ---------- final ---------- */
+function fillPhoto(el, src, label) {
+  if (src) { const img = new Image(); img.src = src; img.alt = ''; el.prepend(img); }
+  else { const d = document.createElement('div'); d.className = 'ph'; d.textContent = label; el.prepend(d); }
+}
+function startFinal() {
+  show('final'); $('garden').style.opacity = '0'; $('garden').style.transition = 'opacity 1s';
+  $('finalMsg').innerHTML = CONFIG.finalMessage + `<small>${CONFIG.finalSub}</small>`;
+  fillPhoto($('pMain'), CONFIG.photoMain, 'صورتكن هون 🤍');
+  if (CONFIG.photoSide) fillPhoto($('pSide'), CONFIG.photoSide, ''); else $('pSide').style.display = 'none';
+  setupScratch();
+}
+function setupScratch() {
+  const cv = $('scratch'), box = $('pMain');
+  const r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+  g.addColorStop(0, '#f7a1c4'); g.addColorStop(1, '#c2185b');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.font = '700 20px Cairo, Tahoma'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.textAlign = 'center';
+  ctx.fillText('🌸 امسحي هون 🌸', r.width / 2, r.height / 2);
+  ctx.globalCompositeOperation = 'destination-out';
+  let down = false, moves = 0, done = false;
+  const pos = e => { const b = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [t.clientX - b.left, t.clientY - b.top]; };
+  const scr = e => {
+    if (!down || done) return; e.preventDefault();
+    const [x, y] = pos(e); ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
+    if (++moves % 12 === 0) check();
+  };
+  function check() {
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
+    for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+    if (clear / (d.length / 64) > .45) reveal();
+  }
+  function reveal() {
+    done = true; cv.style.opacity = '0'; $('scratchHint').style.opacity = '0'; petals(26);
+    setTimeout(() => { cv.remove(); $('pMain').classList.add('side'); $('final').classList.add('final-on'); }, 2200);
+  }
+  cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); scr(e); });
+  cv.addEventListener('pointermove', scr);
+  window.addEventListener('pointerup', () => down = false);
+}
+</script>
+</body>
+</html>
