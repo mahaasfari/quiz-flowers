@@ -72,7 +72,26 @@
   #pMain canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .8s}
   #pMain.side{left:3vw;top:34%;width:min(27vw,150px);transform:none;border-radius:18px}
   #pSide{right:3vw;top:34%;width:min(27vw,150px);aspect-ratio:4/5;border-radius:18px;opacity:0;transform:scale(.6)}
-  .final-on #pSide{opacity:1;transform:scale(1);transition-delay:.9s}
+  .photos-on #pSide{opacity:1;transform:scale(1);transition-delay:.9s}
+
+  /* "hate" question */
+  textarea.locked{border-color:rgba(255,120,150,.6)}
+  .shake{animation:shake .45s}
+  .reply{min-height:30px;margin-top:12px;font-size:18px;font-weight:800;color:#ffd1e3}
+
+  /* seed bag */
+  #bag{position:fixed;left:0;top:0;width:150px;height:170px;z-index:9;touch-action:none;cursor:grab;display:none;will-change:transform}
+  #bag svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
+  #bag .crack{opacity:0;transition:opacity .2s}
+  #bag.hit1 .c1,#bag.hit2 .c1,#bag.hit2 .c2,#bag.hit3 .c1,#bag.hit3 .c2,#bag.hit3 .c3{opacity:1}
+  .bag-hint{position:fixed;left:0;right:0;bottom:max(7vh,34px);text-align:center;font-size:17px;font-weight:700;color:#ffd1e3;z-index:9;opacity:0;transition:opacity .5s;padding:0 20px}
+  .bag-hint.on{opacity:1}
+  .screen-shake{animation:sshake .35s}
+  @keyframes sshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,3px)}}
+  .seed{position:fixed;left:0;top:0;width:9px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d7a86e,#6b4423);z-index:9;pointer-events:none}
+  .boom{position:fixed;left:0;right:0;top:38%;text-align:center;z-index:10;pointer-events:none;font-size:clamp(54px,17vw,110px);font-weight:800;color:#fff;text-shadow:0 0 24px #f7a1c4,0 0 50px #ec5f95;transform:scale(0) rotate(-12deg);opacity:0}
+  .boom.on{animation:boom 2.6s cubic-bezier(.2,1.4,.3,1) forwards}
+  @keyframes boom{0%{transform:scale(0) rotate(-12deg);opacity:0}25%{transform:scale(1.15) rotate(3deg);opacity:1}40%{transform:scale(1) rotate(0)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1) translateY(-40px)}}
   .scratch-hint{position:absolute;left:0;right:0;bottom:max(8vh,40px);text-align:center;color:#ffd1e3;font-size:16px;z-index:7;transition:opacity .5s}
   .petal{position:fixed;top:-20px;z-index:8;pointer-events:none;font-size:20px;animation:fall linear forwards}
   @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
@@ -115,7 +134,19 @@
   </div>
 </section>
 
-<!-- 3. open question -->
+<!-- 3a. "hate" question (typing is not allowed) -->
+<section class="screen" id="hate">
+  <div class="card">
+    <div class="progress" id="prog3"></div>
+    <div class="q" id="hateQ"></div>
+    <textarea id="hateA" placeholder="اكتبي بصراحة… وممنوع تقولي ولا شي 😏"></textarea>
+    <div class="hint" id="hateHint"></div>
+    <button class="btn" id="hateBtn">ابعتي</button>
+    <div class="reply" id="hateReply"></div>
+  </div>
+</section>
+
+<!-- 3b. open question -->
 <section class="screen" id="open">
   <div class="card">
     <div class="progress" id="prog2"></div>
@@ -135,6 +166,10 @@
   <div class="scratch-hint" id="scratchHint">امسحي بإصبعك ✨</div>
 </section>
 
+<div id="bag"></div>
+<div class="bag-hint" id="bagHint">اسحبي الكيس واضربيه بأطراف الشاشة 💥</div>
+<div class="boom" id="boom"></div>
+
 <script>
 /* ============ عدّل هون بس ============ */
 const CONFIG = {
@@ -152,8 +187,15 @@ const CONFIG = {
       options: ["بالراحة", "بالفخامة والفخر", "بالتوتر 😅", "بالجوع 😂"],
       answer: 1 }
   ],
+  hateQuestion: "شو أكتر شي بتكرهيه فيني؟ 🤨",
+  hateReply: "حاضر، رح اشتغل ع الموضوع 🫡",
+  hateReplySub: "ورح عدّل هاد الشي، وعد 🤍",
   openQuestion: "وهلق دورك… شو أكتر شي بتحبيه فيني؟ 🙈",
-  answerEmail: "abdlolrhman999@gmail.com", // جوابها بيوصل لهون
+  bagName: "ريناد",                    // الاسم المكتوب على كيس البذور
+  bagHits: 3,                          // كم ضربة ليتكسّر
+  surprise: "مهههوووش",                // الكلمة الكبيرة بعد ما يتكسّر
+  // رابط Google Apps Script (Web app) اللي بيبعت الإيميل من abdlolrhmangamr إلى abdlolrhman999
+  sendUrl: "https://script.google.com/macros/s/AKfycbxTn5Z1EA9E3NyxmWhDgO6568JYCCLp0LD1T6mBpCqROE07SoglMKR66ZFi6_4IfC5h/exec",
   photoMain: "",                      // صورتكن الكبيرة، متل: "us.jpg"
   photoSide: "",                      // صورة تانية للجنب (اختياري)
   finalMessage: "هالورد إلك 🌸",
@@ -279,7 +321,7 @@ if (CONFIG.lock) {
   $('lockBtn').onclick = tryLock; $('lockIn').onkeydown = e => { if (e.key === 'Enter') tryLock(); };
 } else show('intro');
 
-const total = CONFIG.questions.length + 1;
+const total = CONFIG.questions.length + 2;
 function drawProgress(el, done) { el.innerHTML = Array.from({ length: total }, (_, i) => `<span class="${i < done ? 'done' : ''}">${i < done ? '🌸' : '🤍'}</span>`).join(''); }
 
 let qi = 0;
@@ -294,7 +336,7 @@ function renderQ() {
         b.classList.add('right'); plantFlower(); petals(10);
         $('hint').textContent = 'صح 💗';
         document.querySelectorAll('.opt').forEach(x => x.disabled = true);
-        setTimeout(() => { qi++; qi < CONFIG.questions.length ? renderQ() : openQ(); }, 1300);
+        setTimeout(() => { qi++; qi < CONFIG.questions.length ? renderQ() : hateQ(); }, 1300);
       } else {
         b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
         $('hint').textContent = wrongHints[Math.floor(Math.random() * wrongHints.length)];
@@ -305,6 +347,35 @@ function renderQ() {
 }
 $('startBtn').onclick = () => { show('quiz'); renderQ(); };
 
+/* "what do you hate in me" — she must write something real; "nothing" is not accepted */
+const denyHints = ['ممنوع تقولي ولا شي 😏 اكتبي شي حقيقي', 'لااا 🙈 أكيد في شي، احكي', 'هاد غش 😌 جربي كمان', 'بصراحة… شو هو؟ 🤨'];
+const denyPattern = /(ولا ?ا?شي|لا ?ا?شي|ما ?في|مافي|ما ?ب?كره|ما ?اكره|ما ?عندي|لا ?يوجد|ولا ?حاج[هة]|ولا ?اشي|ما ?فيك ?شي|كل[كو] ?حلو|ما ?بقدر ?اكره|nothing|^لا$|^no$|^لأ$)/i;
+function hateQ() {
+  show('hate'); drawProgress($('prog3'), total - 2); $('hateQ').textContent = CONFIG.hateQuestion;
+}
+function sendAnswer(q, a) {
+  return fetch(CONFIG.sendUrl, {
+    method: 'POST', credentials: 'omit',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ q, a })
+  }).then(r => r.json()).then(r => { if (!r.ok) throw new Error('not sent'); });
+}
+$('hateBtn').onclick = () => {
+  const ta = $('hateA'), v = ta.value.trim();
+  const reject = msg => {
+    ta.classList.add('locked'); ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake');
+    $('hateHint').textContent = msg; if (navigator.vibrate) navigator.vibrate(70);
+  };
+  if (!v) return reject('اكتبي شي أول 🙈');
+  const short = norm(v).split(' ').length <= 4;
+  if (short && (denyPattern.test(norm(v)) || denyPattern.test(v))) return reject(denyHints[Math.floor(Math.random() * denyHints.length)]);
+  sendAnswer(CONFIG.hateQuestion, v).catch(() => sendAnswer(CONFIG.hateQuestion, v).catch(() => {}));
+  $('hateBtn').style.display = 'none'; ta.disabled = true; ta.classList.remove('locked'); $('hateHint').textContent = '';
+  $('hateReply').innerHTML = CONFIG.hateReply + `<small style="display:block;font-size:15px;font-weight:600;color:#f3dbe6;margin-top:6px">${CONFIG.hateReplySub}</small>`;
+  petals(8);
+  setTimeout(openQ, 3200);
+};
+
 function openQ() {
   show('open'); drawProgress($('prog2'), total - 1); $('openQ').textContent = CONFIG.openQuestion;
 }
@@ -313,18 +384,14 @@ $('sendBtn').onclick = async () => {
   if (!ans) { $('openA').placeholder = 'اكتبي شي أول 🙈'; $('openA').focus(); return; }
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'عم يوصل… 💌';
   try {
-    const r = await fetch('https://formsubmit.co/ajax/' + CONFIG.answerEmail, {
+    // text/plain = no preflight; credentials omit = works even if she has several Google accounts
+    const res = await fetch(CONFIG.sendUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: '💌 جواب ' + CONFIG.name,
-        _template: 'box',
-        _captcha: 'false',
-        'السؤال': CONFIG.openQuestion,
-        'جوابها': ans
-      })
-    });
-    if (!r.ok) throw new Error(r.status);
+      credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ q: CONFIG.openQuestion, a: ans })
+    }).then(r => r.json());
+    if (!res.ok) throw new Error('not sent');
     plantFlower(); petals(14);
     btn.style.display = 'none'; $('openA').disabled = true;
     $('skipBtn').style.display = 'inline-block'; $('skipBtn').textContent = 'وصلني 🤍 كمّلي 🌸';
@@ -360,7 +427,7 @@ function setupScratch() {
   let down = false, moves = 0, done = false;
   const pos = e => { const b = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [t.clientX - b.left, t.clientY - b.top]; };
   const scr = e => {
-    if (!down || done) return; e.preventDefault();
+    if ((!down && !(e.buttons & 1)) || done) return; e.preventDefault();
     const [x, y] = pos(e); ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
     if (++moves % 12 === 0) check();
   };
@@ -371,11 +438,114 @@ function setupScratch() {
   }
   function reveal() {
     done = true; cv.style.opacity = '0'; $('scratchHint').style.opacity = '0'; petals(26);
-    setTimeout(() => { cv.remove(); $('pMain').classList.add('side'); $('final').classList.add('final-on'); }, 2200);
+    setTimeout(() => {
+      cv.remove(); $('pMain').classList.add('side'); $('final').classList.add('photos-on');
+      setTimeout(startBag, 1800);
+    }, 2200);
   }
   cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); scr(e); });
   cv.addEventListener('pointermove', scr);
   window.addEventListener('pointerup', () => down = false);
+}
+
+/* ---------- seed bag ---------- */
+function bagSVG(name) {
+  return `<svg viewBox="0 0 150 170">
+    <path d="M40,40 Q20,95 22,130 Q25,165 75,166 Q125,165 128,130 Q130,95 110,40 Z" fill="#c9a26b" stroke="#8a6a3d" stroke-width="3"/>
+    <path d="M40,40 Q20,95 22,130 Q25,165 75,166" fill="none" stroke="#b08850" stroke-width="2" opacity=".5"/>
+    <path d="M48,40 Q75,30 102,40 L110,40 Q75,22 40,40 Z" fill="#a9844f"/>
+    <path d="M52,22 Q75,40 98,22 L92,44 Q75,36 58,44 Z" fill="#b8915a" stroke="#8a6a3d" stroke-width="2"/>
+    <path d="M55,43 Q75,52 95,43" stroke="#e8608f" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="75" cy="47" r="5" fill="#ec5f95"/>
+    <rect x="38" y="84" width="74" height="46" rx="10" fill="#fff4ea" stroke="#e8608f" stroke-width="2.5"/>
+    <text x="75" y="110" text-anchor="middle" font-family="Cairo,Tahoma" font-weight="800" font-size="21" fill="#c2185b">${name}</text>
+    <text x="75" y="125" text-anchor="middle" font-size="11">🌸 بذور 🌸</text>
+    <path class="crack c1" d="M30,70 l14,10 l-6,9 l12,8" stroke="#3b2410" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="crack c2" d="M122,92 l-13,7 l7,10 l-12,9" stroke="#3b2410" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="crack c3" d="M60,160 l6,-14 l10,6 l5,-13 l9,8" stroke="#3b2410" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function startBag() {
+  const bag = $('bag'), W = 150, H = 170;
+  bag.innerHTML = bagSVG(CONFIG.bagName); bag.style.display = 'block'; $('bagHint').classList.add('on');
+  let x = innerWidth / 2 - W / 2, y = innerHeight * .42 - H / 2, vx = 0, vy = 0;
+  let dragging = false, offX = 0, offY = 0, hist = [], hits = 0, lastHit = 0, broken = false, last = performance.now();
+  const MIN_SPEED = 0.7; // px per ms needed for a real hit
+  const place = () => { bag.style.transform = `translate(${x}px,${y}px) rotate(${Math.max(-25, Math.min(25, vx * 12))}deg)`; };
+  place();
+
+  function hit(speed) {
+    const now = performance.now();
+    if (broken || now - lastHit < 280 || speed < MIN_SPEED) return;
+    lastHit = now; hits++;
+    bag.className = 'hit' + Math.min(hits, 3);
+    document.body.classList.remove('screen-shake'); void document.body.offsetWidth; document.body.classList.add('screen-shake');
+    if (navigator.vibrate) navigator.vibrate(90);
+    burst(x + W / 2, y + H / 2, 4, 0.5);
+    if (hits >= CONFIG.bagHits) breakBag();
+  }
+  function walls(speedX, speedY) {
+    if (x < 0) { x = 0; hit(Math.abs(speedX)); vx = Math.abs(vx) * .55; }
+    if (x > innerWidth - W) { x = innerWidth - W; hit(Math.abs(speedX)); vx = -Math.abs(vx) * .55; }
+    if (y < 0) { y = 0; hit(Math.abs(speedY)); vy = Math.abs(vy) * .55; }
+    if (y > innerHeight - H) { y = innerHeight - H; hit(Math.abs(speedY)); vy = -Math.abs(vy) * .55; }
+  }
+
+  bag.addEventListener('pointerdown', e => {
+    if (broken) return; dragging = true; bag.setPointerCapture(e.pointerId); bag.style.cursor = 'grabbing';
+    offX = e.clientX - x; offY = e.clientY - y; hist = [{ x: e.clientX, y: e.clientY, t: performance.now() }]; vx = vy = 0;
+  });
+  bag.addEventListener('pointermove', e => {
+    if (!dragging || broken) return;
+    const t = performance.now(); hist.push({ x: e.clientX, y: e.clientY, t }); if (hist.length > 6) hist.shift();
+    const a = hist[0], b = hist[hist.length - 1], dt = Math.max(1, b.t - a.t);
+    const sx = (b.x - a.x) / dt, sy = (b.y - a.y) / dt;
+    x = e.clientX - offX; y = e.clientY - offY; vx = sx; vy = sy;
+    walls(sx, sy); place();
+  });
+  const release = () => { dragging = false; bag.style.cursor = 'grab'; };
+  bag.addEventListener('pointerup', release); bag.addEventListener('pointercancel', release);
+
+  (function loop(now) {
+    const dt = Math.min(32, now - last); last = now;
+    if (!dragging && !broken) {
+      x += vx * dt; y += vy * dt; vx *= Math.pow(.992, dt); vy *= Math.pow(.992, dt);
+      walls(vx, vy); place();
+    }
+    if (!broken) requestAnimationFrame(loop);
+  })(last);
+
+  function breakBag() {
+    broken = true; $('bagHint').classList.remove('on');
+    setTimeout(() => {
+      bag.style.display = 'none';
+      burst(x + W / 2, y + H / 2, 60, 1);
+      const boom = $('boom'); boom.textContent = CONFIG.surprise; boom.classList.add('on');
+      petals(30); if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+      setTimeout(() => $('final').classList.add('final-on'), 1300);
+    }, 250);
+  }
+}
+
+function burst(cx, cy, n, power) {
+  const seeds = [];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div'); s.className = 'seed'; document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2, sp = (0.25 + Math.random() * 0.6) * power;
+    seeds.push({ el: s, x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.35 * power, r: Math.random() * 360, vr: Math.random() * 1 - .5 });
+  }
+  let last = performance.now(), age = 0;
+  (function step(now) {
+    const dt = Math.min(32, now - last); last = now; age += dt;
+    seeds.forEach(p => {
+      p.vy += 0.0016 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      if (p.y > innerHeight - 14) { p.y = innerHeight - 14; p.vy *= -.3; p.vx *= .7; }
+      p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.r}deg)`;
+      p.el.style.opacity = age > 2200 ? Math.max(0, 1 - (age - 2200) / 800) : 1;
+    });
+    if (age < 3000) requestAnimationFrame(step); else seeds.forEach(p => p.el.remove());
+  })(last);
 }
 </script>
 </body>
