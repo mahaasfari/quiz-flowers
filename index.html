@@ -65,14 +65,13 @@
   .sway{transform-box:fill-box;transform-origin:center bottom;animation:sway 5s ease-in-out infinite}
   @keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
 
-  .photo{position:absolute;z-index:6;border-radius:24px;overflow:hidden;border:3px solid #f7a1c4;box-shadow:0 0 0 6px rgba(247,161,196,.18),0 18px 50px rgba(0,0,0,.5);background:#2a1424;transition:all 1.3s cubic-bezier(.6,0,.2,1)}
+  .photo{position:fixed;z-index:6;border-radius:24px;overflow:hidden;border:3px solid #f7a1c4;box-shadow:0 0 0 6px rgba(247,161,196,.18),0 18px 50px rgba(0,0,0,.5);background:#2a1424;transition:all 1.3s cubic-bezier(.6,0,.2,1)}
   .photo img{width:100%;height:100%;object-fit:cover;display:block}
   .photo .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd1e3;font-size:15px;padding:10px;background:linear-gradient(160deg,#5a1f43,#2a1424)}
-  #pMain{left:50%;top:50%;width:min(80vw,360px);aspect-ratio:4/5;transform:translate(-50%,-50%)}
-  #pMain canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .8s}
-  #pMain.side{left:3vw;top:34%;width:min(27vw,150px);transform:none;border-radius:18px}
-  #pSide{right:3vw;top:34%;width:min(27vw,150px);aspect-ratio:4/5;border-radius:18px;opacity:0;transform:scale(.6)}
-  .photos-on #pSide{opacity:1;transform:scale(1);transition-delay:.9s}
+  .pcard{position:fixed;opacity:0;transform-origin:center}
+  .pcard.in{opacity:1}
+  .pcard canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .8s;border-radius:inherit}
+  .pcard.small{border-radius:16px;border-width:3px}
 
   /* "hate" question */
   textarea.locked{border-color:rgba(255,120,150,.6)}
@@ -84,6 +83,7 @@
   #bag svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
   #bag .crack{opacity:0;transition:opacity .2s}
   #bag.hit1 .c1,#bag.hit2 .c1,#bag.hit2 .c2,#bag.hit3 .c1,#bag.hit3 .c2,#bag.hit3 .c3{opacity:1}
+  .taunt{position:fixed;left:0;top:0;z-index:10;pointer-events:none;font-weight:800;font-size:clamp(22px,5.5vw,36px);color:#fff;text-shadow:0 0 12px #ec5f95,0 0 26px rgba(236,95,149,.7);white-space:nowrap}
   .bag-hint{position:fixed;left:0;right:0;bottom:max(7vh,34px);text-align:center;font-size:17px;font-weight:700;color:#ffd1e3;z-index:9;opacity:0;transition:opacity .5s;padding:0 20px}
   .bag-hint.on{opacity:1}
   .screen-shake{animation:sshake .35s}
@@ -160,8 +160,6 @@
 <!-- 4. final -->
 <section class="screen" id="final">
   <div class="msg" id="finalMsg"></div>
-  <div class="photo" id="pMain"><canvas id="scratch"></canvas></div>
-  <div class="photo" id="pSide"></div>
   <div class="bouquet" id="bouquet"></div>
   <div class="scratch-hint" id="scratchHint">امسحي بإصبعك ✨</div>
 </section>
@@ -190,21 +188,22 @@ const CONFIG = {
   hateQuestion: "شو أكتر شي بتكرهيه فيني؟ 🤨",
   hateReply: "حاضر، رح اشتغل ع الموضوع 🫡",
   hateReplySub: "ورح عدّل هاد الشي، وعد 🤍",
-  openQuestion: "وهلق دورك… شو أكتر شي بتحبيه فيني؟ 🙈",
+  openQuestion: "وهلق دورك… شو أكتر شي بتحبيه فيني؟ ",
   bagName: "ريناد",                    // الاسم المكتوب على كيس البذور
-  bagHits: 3,                          // كم ضربة ليتكسّر
+  bagHits: 10,                         // كم ضربة ليتكسّر
+  taunt: "طز بـريناد",                 // الكلمة اللي بتطير من الكيس مع كل ضربة
   surprise: "مهههوووش",                // الكلمة الكبيرة بعد ما يتكسّر
   // رابط Google Apps Script (Web app) اللي بيبعت الإيميل من abdlolrhmangamr إلى abdlolrhman999
   sendUrl: "https://script.google.com/macros/s/AKfycbxTn5Z1EA9E3NyxmWhDgO6568JYCCLp0LD1T6mBpCqROE07SoglMKR66ZFi6_4IfC5h/exec",
-  photoMain: "",                      // صورتكن الكبيرة، متل: "us.jpg"
-  photoSide: "",                      // صورة تانية للجنب (اختياري)
+  // الصور الثلاثة بالترتيب: 1 يسار، 2 يمين، 3 بمكان ما بيغطي الورد
+  photos: ["", "", ""],               // متل: ["1.jpg", "2.jpg", "3.jpg"]
   finalMessage: "هالورد إلك 🌸",
   finalSub: "يا وزيرتي المميزة"
 };
 /* ===================================== */
 
 const $ = id => document.getElementById(id);
-const wrongHints = ["قريبة… بس لأ 😏 جربي كمان", "لااا 😂 فكّري منيح", "أكيد بتعرفي الجواب 🙈"];
+const wrongHints = ["قريبة… بس لأ 😏 جربي كمان", "لااا 😂 فكّري منيح", "أكيد بتعرفي الجواب "];
 
 // fireflies
 for (let i = 0; i < 22; i++) {
@@ -381,7 +380,7 @@ function openQ() {
 }
 $('sendBtn').onclick = async () => {
   const ans = $('openA').value.trim();
-  if (!ans) { $('openA').placeholder = 'اكتبي شي أول 🙈'; $('openA').focus(); return; }
+  if (!ans) { $('openA').placeholder = 'اكتبي شي أول '; $('openA').focus(); return; }
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'عم يوصل… 💌';
   try {
     // text/plain = no preflight; credentials omit = works even if she has several Google accounts
@@ -396,25 +395,78 @@ $('sendBtn').onclick = async () => {
     btn.style.display = 'none'; $('openA').disabled = true;
     $('skipBtn').style.display = 'inline-block'; $('skipBtn').textContent = 'وصلني 🤍 كمّلي 🌸';
   } catch (e) {
-    btn.disabled = false; btn.textContent = 'ما وصل 🙈 جربي كمان';
+    btn.disabled = false; btn.textContent = 'ما وصل جربي كمان';
   }
 };
 $('skipBtn').onclick = startFinal;
 
 /* ---------- final ---------- */
 function fillPhoto(el, src, label) {
-  if (src) { const img = new Image(); img.src = src; img.alt = ''; el.prepend(img); }
+  if (src) { const img = new Image(); img.src = src; img.alt = ''; img.draggable = false; el.prepend(img); }
   else { const d = document.createElement('div'); d.className = 'ph'; d.textContent = label; el.prepend(d); }
 }
+function setRect(el, r) {
+  el.style.left = r.x + 'px'; el.style.top = r.y + 'px'; el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
+  el.style.transform = `rotate(${r.rot || 0}deg)`;
+}
+function bigRect() {
+  const w = Math.min(innerWidth * .8, 380, innerHeight * .6 * .8), h = w * 1.25;
+  return { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2, w, h, rot: 0 };
+}
+// where the 3 small photos go, so they never cover the flowers (works on phone, iPad portrait and landscape)
+function slots() {
+  const vw = innerWidth, vh = innerHeight;
+  const B = $('bouquet').getBoundingClientRect(), M = $('finalMsg').getBoundingClientRect();
+  const top = M.bottom + 14, flowersTop = B.top + B.height * .1, band = flowersTop - top - 8;
+  if (band >= 120 && vw / vh < 1.15) {
+    // portrait: a row of three polaroids between the title and the bouquet
+    let gap = Math.max(10, vw * .025), h = Math.min(band, 290), w = h * .8;
+    if (3 * w + 2 * gap > vw - 24) { w = (vw - 24 - 2 * gap) / 3; h = w * 1.25; }
+    const cx = vw / 2, y = top + (band - h) / 2;
+    return [
+      { x: cx - 1.5 * w - gap, y: y + 8, w, h, rot: -7 },
+      { x: cx + .5 * w + gap,  y: y + 8, w, h, rot: 7 },
+      { x: cx - w / 2,         y: y - 4, w, h, rot: 0 }
+    ];
+  }
+  // landscape: photos on the sides of the bouquet
+  const side = Math.max(90, B.left + B.width * .06 - 12);
+  let w = Math.min(side - 24, 240), h = w * 1.25;
+  if (2 * h + 30 > vh * .78) { h = (vh * .78 - 30) / 2; w = h * .8; }
+  const lx = (side - w) / 2 + 6, rx = vw - side + (side - w) / 2 - 6, y1 = Math.max(top, vh * .12);
+  return [
+    { x: lx, y: y1, w, h, rot: -6 },
+    { x: rx, y: y1 + h * .45, w, h, rot: 6 },
+    { x: lx, y: y1 + h + 30, w, h, rot: 4 }
+  ];
+}
+const cards = [];
+addEventListener('resize', () => { const s = slots(); cards.forEach((c, i) => { if (c.classList.contains('small')) setRect(c, s[i]); }); });
+
 function startFinal() {
   show('final'); $('garden').style.opacity = '0'; $('garden').style.transition = 'opacity 1s';
   $('finalMsg').innerHTML = CONFIG.finalMessage + `<small>${CONFIG.finalSub}</small>`;
-  fillPhoto($('pMain'), CONFIG.photoMain, 'صورتكن هون 🤍');
-  if (CONFIG.photoSide) fillPhoto($('pSide'), CONFIG.photoSide, ''); else $('pSide').style.display = 'none';
-  setupScratch();
+  revealNext(0);
 }
-function setupScratch() {
-  const cv = $('scratch'), box = $('pMain');
+function revealNext(i) {
+  const n = 3;
+  const card = document.createElement('div'); card.className = 'photo pcard';
+  fillPhoto(card, CONFIG.photos[i], `الصورة ${i + 1} 🤍`);
+  const cv = document.createElement('canvas'); card.appendChild(cv);
+  $('final').appendChild(card); cards.push(card);
+  card.style.transition = 'none'; setRect(card, bigRect()); void card.offsetWidth;
+  card.style.transition = ''; card.classList.add('in');
+  const hint = $('scratchHint'); hint.style.opacity = '1'; hint.textContent = `امسحي بإصبعك ✨  (${i + 1}/${n})`;
+  setupScratch(cv, card, () => {
+    hint.style.opacity = '0';
+    setTimeout(() => {
+      card.classList.add('small'); setRect(card, slots()[i]);
+      if (i + 1 < n) setTimeout(() => revealNext(i + 1), 1500);
+      else { $('final').classList.add('photos-on'); setTimeout(startBag, 1800); }
+    }, 1400);
+  });
+}
+function setupScratch(cv, box, onDone) {
   const r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr;
   const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
@@ -425,27 +477,21 @@ function setupScratch() {
   ctx.fillText('🌸 امسحي هون 🌸', r.width / 2, r.height / 2);
   ctx.globalCompositeOperation = 'destination-out';
   let down = false, moves = 0, done = false;
-  const pos = e => { const b = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [t.clientX - b.left, t.clientY - b.top]; };
+  const brush = Math.max(24, r.width * .085);
+  const pos = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const scr = e => {
     if ((!down && !(e.buttons & 1)) || done) return; e.preventDefault();
-    const [x, y] = pos(e); ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
+    const [x, y] = pos(e); ctx.beginPath(); ctx.arc(x, y, brush, 0, Math.PI * 2); ctx.fill();
     if (++moves % 12 === 0) check();
   };
   function check() {
     const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
     for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
-    if (clear / (d.length / 64) > .45) reveal();
-  }
-  function reveal() {
-    done = true; cv.style.opacity = '0'; $('scratchHint').style.opacity = '0'; petals(26);
-    setTimeout(() => {
-      cv.remove(); $('pMain').classList.add('side'); $('final').classList.add('photos-on');
-      setTimeout(startBag, 1800);
-    }, 2200);
+    if (clear / (d.length / 64) > .45) { done = true; cv.style.opacity = '0'; petals(18); setTimeout(() => cv.remove(), 900); onDone(); }
   }
   cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); scr(e); });
   cv.addEventListener('pointermove', scr);
-  window.addEventListener('pointerup', () => down = false);
+  addEventListener('pointerup', () => down = false);
 }
 
 /* ---------- seed bag ---------- */
@@ -469,9 +515,9 @@ function bagSVG(name) {
 function startBag() {
   const bag = $('bag'), W = 150, H = 170;
   bag.innerHTML = bagSVG(CONFIG.bagName); bag.style.display = 'block'; $('bagHint').classList.add('on');
-  let x = innerWidth / 2 - W / 2, y = innerHeight * .42 - H / 2, vx = 0, vy = 0;
+  let x = innerWidth / 2 - W / 2, y = innerHeight * .62 - H / 2, vx = 0, vy = 0;
   let dragging = false, offX = 0, offY = 0, hist = [], hits = 0, lastHit = 0, broken = false, last = performance.now();
-  const MIN_SPEED = 0.7; // px per ms needed for a real hit
+  const MIN_SPEED = 0.55; // px per ms needed for a real hit
   const place = () => { bag.style.transform = `translate(${x}px,${y}px) rotate(${Math.max(-25, Math.min(25, vx * 12))}deg)`; };
   place();
 
@@ -479,8 +525,10 @@ function startBag() {
     const now = performance.now();
     if (broken || now - lastHit < 280 || speed < MIN_SPEED) return;
     lastHit = now; hits++;
-    bag.className = 'hit' + Math.min(hits, 3);
-    document.body.classList.remove('screen-shake'); void document.body.offsetWidth; document.body.classList.add('screen-shake');
+    const k = hits / CONFIG.bagHits;
+    bag.className = k >= .8 ? 'hit3' : k >= .5 ? 'hit2' : k >= .25 ? 'hit1' : '';
+    taunt(x + W / 2, y + H / 2);
+    const fs = $('final'); fs.classList.remove('screen-shake'); void fs.offsetWidth; fs.classList.add('screen-shake');
     if (navigator.vibrate) navigator.vibrate(90);
     burst(x + W / 2, y + H / 2, 4, 0.5);
     if (hits >= CONFIG.bagHits) breakBag();
@@ -526,6 +574,20 @@ function startBag() {
       setTimeout(() => $('final').classList.add('final-on'), 1300);
     }, 250);
   }
+}
+
+function taunt(cx, cy) {
+  const el = document.createElement('div'); el.className = 'taunt'; el.textContent = CONFIG.taunt;
+  document.body.appendChild(el);
+  // fly from the bag toward the middle of the screen, a bit random
+  const tx = innerWidth / 2 + (Math.random() - .5) * innerWidth * .5, ty = innerHeight * (.3 + Math.random() * .3);
+  const r1 = (Math.random() - .5) * 60, r2 = (Math.random() - .5) * 24;
+  el.animate([
+    { transform: `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(.3) rotate(${r1}deg)`, opacity: 0 },
+    { transform: `translate(${(cx + tx) / 2}px,${(cy + ty) / 2}px) translate(-50%,-50%) scale(1.15) rotate(${r2}deg)`, opacity: 1, offset: .35 },
+    { transform: `translate(${tx}px,${ty - 40}px) translate(-50%,-50%) scale(1) rotate(${r2}deg)`, opacity: 1, offset: .75 },
+    { transform: `translate(${tx}px,${ty - 90}px) translate(-50%,-50%) scale(.9) rotate(${r2}deg)`, opacity: 0 }
+  ], { duration: 1700, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).onfinish = () => el.remove();
 }
 
 function burst(cx, cy, n, power) {
