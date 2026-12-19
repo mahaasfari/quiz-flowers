@@ -38,7 +38,7 @@
   .opt.wrong{animation:shake .45s}
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
   .hint{min-height:26px;margin-top:10px;font-size:14.5px;color:#ffc2d6}
-  textarea{width:100%;min-height:120px;margin-top:4px;padding:14px;border-radius:16px;border:1px solid rgba(247,161,196,.35);background:rgba(0,0,0,.25);color:#fff;font-family:inherit;font-size:16px;line-height:1.8;resize:none;outline:none}
+  textarea{width:100%;min-height:120px;cursor:default;margin-top:4px;padding:14px;border-radius:16px;border:1px solid rgba(247,161,196,.35);background:rgba(0,0,0,.25);color:#fff;font-family:inherit;font-size:16px;line-height:1.8;resize:none;outline:none}
 
   .garden{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:3;pointer-events:none}
   .garden svg{position:absolute;bottom:0;overflow:visible}
@@ -139,9 +139,8 @@
   <div class="card">
     <div class="progress" id="prog3"></div>
     <div class="q" id="hateQ"></div>
-    <textarea id="hateA" placeholder="اكتبي بصراحة… وممنوع تقولي ولا شي 😏"></textarea>
-    <div class="hint" id="hateHint"></div>
-    <button class="btn" id="hateBtn">ابعتي</button>
+    <textarea id="hateA" readonly></textarea>
+    <button class="btn" id="hateBtn">كمّلي 🌸</button>
     <div class="reply" id="hateReply"></div>
   </div>
 </section>
@@ -151,9 +150,8 @@
   <div class="card">
     <div class="progress" id="prog2"></div>
     <div class="q" id="openQ"></div>
-    <textarea id="openA" placeholder="اكتبي هون…"></textarea>
-    <button class="btn" id="sendBtn">ابعتيلي جوابك 💌</button><br>
-    <button class="btn ghost" id="skipBtn" style="margin-top:10px;display:none">كمّلي 🌸</button>
+    <textarea id="openA" readonly></textarea>
+    <button class="btn" id="skipBtn">كمّلي 🌸</button>
   </div>
 </section>
 
@@ -188,13 +186,14 @@ const CONFIG = {
   hateQuestion: "شو أكتر شي بتكرهيه فيني؟ 🤨",
   hateReply: "حاضر، رح اشتغل ع الموضوع 🫡",
   hateReplySub: "ورح عدّل هاد الشي، وعد 🤍",
-  openQuestion: "وهلق دورك… شو أكتر شي بتحبيه فيني؟ ",
+  openQuestion: "وهلق دورك… شو أكتر شي بتحبيه فيني؟",
   bagName: "ريناد",                    // الاسم المكتوب على كيس البذور
   bagHits: 10,                         // كم ضربة ليتكسّر
   taunt: "طز بـريناد",                 // الكلمة اللي بتطير من الكيس مع كل ضربة
   surprise: "مهههوووش",                // الكلمة الكبيرة بعد ما يتكسّر
   // رابط Google Apps Script (Web app) اللي بيبعت الإيميل من abdlolrhmangamr إلى abdlolrhman999
-  sendUrl: "https://script.google.com/macros/s/AKfycbxTn5Z1EA9E3NyxmWhDgO6568JYCCLp0LD1T6mBpCqROE07SoglMKR66ZFi6_4IfC5h/exec",
+  hateAnswer: "نكت التعدد هههههه",
+  openAnswer: "اهتمامك، ذكاءك، تعبيرك، عاطفتك، رجولتك، كشختك، هداياك، شجاعتك، فصاحتك، دينك، اخلاقك، وانك بتحاول تتغير عشاني وعشان كون مرتاحة، وكلشي فيككك حتى عيوبك بحبها",
   // الصور الثلاثة بالترتيب: 1 يسار، 2 يمين، 3 بمكان ما بيغطي الورد
   photos: ["1.jpg", "2.JPG", "3.jpg"],               // متل: ["1.jpg", "2.jpg", "3.jpg"]
   finalMessage: "هالورد إلك 🌸",
@@ -203,7 +202,7 @@ const CONFIG = {
 /* ===================================== */
 
 const $ = id => document.getElementById(id);
-const wrongHints = ["قريبة… بس لأ 😏 جربي كمان", "لااا 😂 فكّري منيح", "أكيد بتعرفي الجواب "];
+const wrongHints = ["قريبة… بس لأ 😏 جربي كمان", "لااا 😂 فكّري منيح", "أكيد بتعرفي الجواب"];
 
 // fireflies
 for (let i = 0; i < 22; i++) {
@@ -315,7 +314,7 @@ if (CONFIG.lock) {
   $('lockQ').textContent = CONFIG.lock.q; show('lock');
   const tryLock = () => {
     const ok = CONFIG.lock.a.some(a => norm(a) === norm($('lockIn').value));
-    if (ok) show('intro'); else { $('lockErr').textContent = 'مش هيك 🙈 جربي كمان'; $('lockIn').classList.add('wrong'); }
+    if (ok) show('intro'); else { $('lockErr').textContent = 'مش هيك جربي كمان'; $('lockIn').classList.add('wrong'); }
   };
   $('lockBtn').onclick = tryLock; $('lockIn').onkeydown = e => { if (e.key === 'Enter') tryLock(); };
 } else show('intro');
@@ -346,58 +345,22 @@ function renderQ() {
 }
 $('startBtn').onclick = () => { show('quiz'); renderQ(); };
 
-/* "what do you hate in me" — she must write something real; "nothing" is not accepted */
-const denyHints = ['ممنوع تقولي ولا شي 😏 اكتبي شي حقيقي', 'لااا 🙈 أكيد في شي، احكي', 'هاد غش 😌 جربي كمان', 'بصراحة… شو هو؟ 🤨'];
-const denyPattern = /(ولا ?ا?شي|لا ?ا?شي|ما ?في|مافي|ما ?ب?كره|ما ?اكره|ما ?عندي|لا ?يوجد|ولا ?حاج[هة]|ولا ?اشي|ما ?فيك ?شي|كل[كو] ?حلو|ما ?بقدر ?اكره|nothing|^لا$|^no$|^لأ$)/i;
+/* essay questions — her saved answers (no sending) */
+function fitTA(t) { requestAnimationFrame(() => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }); }
 function hateQ() {
   show('hate'); drawProgress($('prog3'), total - 2); $('hateQ').textContent = CONFIG.hateQuestion;
-}
-function sendAnswer(q, a) {
-  return fetch(CONFIG.sendUrl, {
-    method: 'POST', credentials: 'omit',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ q, a })
-  }).then(r => r.json()).then(r => { if (!r.ok) throw new Error('not sent'); });
+  $('hateA').value = CONFIG.hateAnswer; fitTA($('hateA'));
 }
 $('hateBtn').onclick = () => {
-  const ta = $('hateA'), v = ta.value.trim();
-  const reject = msg => {
-    ta.classList.add('locked'); ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake');
-    $('hateHint').textContent = msg; if (navigator.vibrate) navigator.vibrate(70);
-  };
-  if (!v) return reject('اكتبي شي أول 🙈');
-  const short = norm(v).split(' ').length <= 4;
-  if (short && (denyPattern.test(norm(v)) || denyPattern.test(v))) return reject(denyHints[Math.floor(Math.random() * denyHints.length)]);
-  sendAnswer(CONFIG.hateQuestion, v).catch(() => sendAnswer(CONFIG.hateQuestion, v).catch(() => {}));
-  $('hateBtn').style.display = 'none'; ta.disabled = true; ta.classList.remove('locked'); $('hateHint').textContent = '';
+  $('hateBtn').style.display = 'none';
   $('hateReply').innerHTML = CONFIG.hateReply + `<small style="display:block;font-size:15px;font-weight:600;color:#f3dbe6;margin-top:6px">${CONFIG.hateReplySub}</small>`;
   petals(8);
   setTimeout(openQ, 3200);
 };
-
 function openQ() {
   show('open'); drawProgress($('prog2'), total - 1); $('openQ').textContent = CONFIG.openQuestion;
+  $('openA').value = CONFIG.openAnswer; fitTA($('openA')); plantFlower(); petals(14);
 }
-$('sendBtn').onclick = async () => {
-  const ans = $('openA').value.trim();
-  if (!ans) { $('openA').placeholder = 'اكتبي شي أول '; $('openA').focus(); return; }
-  const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'عم يوصل… 💌';
-  try {
-    // text/plain = no preflight; credentials omit = works even if she has several Google accounts
-    const res = await fetch(CONFIG.sendUrl, {
-      method: 'POST',
-      credentials: 'omit',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ q: CONFIG.openQuestion, a: ans })
-    }).then(r => r.json());
-    if (!res.ok) throw new Error('not sent');
-    plantFlower(); petals(14);
-    btn.style.display = 'none'; $('openA').disabled = true;
-    $('skipBtn').style.display = 'inline-block'; $('skipBtn').textContent = 'وصلني 🤍 كمّلي 🌸';
-  } catch (e) {
-    btn.disabled = false; btn.textContent = 'ما وصل جربي كمان';
-  }
-};
 $('skipBtn').onclick = startFinal;
 
 /* ---------- final ---------- */
@@ -469,7 +432,7 @@ function revealNext(i) {
 function setupScratch(cv, box, onDone) {
   const r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr;
-  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const ctx = cv.getContext("2d", { willReadFrequently: true }); ctx.scale(dpr, dpr);
   const g = ctx.createLinearGradient(0, 0, r.width, r.height);
   g.addColorStop(0, '#f7a1c4'); g.addColorStop(1, '#c2185b');
   ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
